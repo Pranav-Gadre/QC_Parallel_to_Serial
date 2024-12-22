@@ -1,1 +1,5 @@
-thoughts about parallel to serial 
+thoughts about parallel to serial:
+
+-- LSB is shifted out first, MSB last
+-- if p_valid_i == 1 and ready == 1, serial out FSM starts next cycle.
+-- p_ready_o is low from start of serial out FSM until the end of cycle when last bit is out. 

@@ -14,5 +14,11 @@ module parallel_to_serial #(
 );
 
   // Write your logic here...
-
+  
+  reg                       s_d_out;
+  reg                       ready_o;
+  reg                       valid_o;
+  reg  [$clog2(DATA_W)-1:0] counter;
+  
+ 
 endmodule
