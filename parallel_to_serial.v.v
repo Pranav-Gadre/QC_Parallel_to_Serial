@@ -20,5 +20,16 @@ module parallel_to_serial #(
   reg                       valid_o;
   reg  [$clog2(DATA_W)-1:0] counter;
   
- 
+  always @ (posedge clk or posedge reset) begin 
+    if (reset) begin 
+      s_d_out <= 0;
+      ready_o <= 1;
+      valid_o <= 0;
+      counter <= 0;
+    end else begin 
+    
+    
+    end
+  end 
+
 endmodule
