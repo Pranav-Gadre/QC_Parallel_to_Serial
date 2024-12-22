@@ -14,16 +14,18 @@ module parallel_to_serial #(
 );
 
   // Write your logic here...
-  
+  parameter  BITS       = $clog2(DATA_W);
   localparam IDLE       = 1'b0;
   localparam SERIAL_OUT = 1'b1;  
+  localparam [BITS:0] LIMIT = DATA_W-1;
+  localparam [BITS-1:0] LIMIT_TR = LIMIT[BITS-1:0];
   
   reg                       s_d_out;
   reg                       ready_o;
   reg                       valid_o;
   reg                       state;
   reg  [DATA_W-1:0]         data_i_buff;
-  reg  [$clog2(DATA_W)-1:0] counter;
+  reg  [BITS-1:0] counter;
   
   assign s_data_o  = s_d_out;
   assign p_ready_o = ready_o;
@@ -68,7 +70,7 @@ module parallel_to_serial #(
                     data_i_buff <= data_i_buff;
                     ready_o <= 0;
                     valid_o <= 1;
-                end else if (counter == DATA_W-1) begin 
+                end else if (counter == LIMIT_TR) begin 
                     state   <= IDLE;
                     s_d_out <= data_i_buff[counter];
                     counter <= 0;
