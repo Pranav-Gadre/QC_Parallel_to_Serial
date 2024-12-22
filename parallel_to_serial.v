@@ -1,0 +1,91 @@
+module parallel_to_serial #(
+  parameter DATA_W = 16
+) (
+  input   wire                clk,
+  input   wire                reset,
+
+  input   wire                p_valid_i,
+  input   wire [DATA_W-1:0]   p_data_i,
+  output  wire                p_ready_o,
+
+  output  wire                s_valid_o,
+  output  wire                s_data_o,
+  input   wire                s_ready_i
+);
+
+  // Write your logic here...
+  
+  localparam IDLE       = 1'b0;
+  localparam SERIAL_OUT = 1'b1;  
+  
+  reg                       s_d_out;
+  reg                       ready_o;
+  reg                       valid_o;
+  reg                       state;
+  reg  [DATA_W-1:0]         data_i_buff;
+  reg  [$clog2(DATA_W)-1:0] counter;
+  
+  assign s_data_o  = s_d_out;
+  assign p_ready_o = ready_o;
+  assign s_valid_o = valid_o;
+  
+    always @ (posedge clk or posedge reset) begin 
+        if (reset) begin 
+            s_d_out     <= 0;
+            ready_o     <= 1;
+            valid_o     <= 0;
+            counter     <= 0;
+            state       <= 0;
+            data_i_buff <= 0;
+        end else begin 
+
+            case (state) 
+            IDLE : begin 
+                if (s_ready_i && p_valid_i) begin 
+                    state   <= SERIAL_OUT;
+                    s_d_out <= p_data_i[counter];
+                    counter <= counter + 1;
+                    ready_o <= 0;
+                    valid_o <= 1;
+                    data_i_buff <= p_data_i;
+                end else begin 
+                    state   <= IDLE;
+                    s_d_out <= 0;
+                    counter <= counter;
+                    ready_o <= 1;
+                    valid_o <= 0;
+                    data_i_buff <= 0;
+                end 
+            end 
+            SERIAL_OUT : begin
+                
+                
+                
+                if (!s_ready_i) begin 
+                    state   <= SERIAL_OUT;
+                    counter <= counter;
+                    s_d_out <= data_i_buff[counter];
+                    data_i_buff <= data_i_buff;
+                    ready_o <= 0;
+                    valid_o <= 1;
+                end else if (counter == DATA_W-1) begin 
+                    state   <= IDLE;
+                    s_d_out <= data_i_buff[counter];
+                    counter <= 0;
+                    ready_o <= 0;
+                    valid_o <= 1;
+                    data_i_buff <= 0;
+                end else begin 
+                    state   <= SERIAL_OUT;
+                    s_d_out <= data_i_buff[counter];
+                    counter <= counter + 1;
+                    ready_o <= 0;
+                    valid_o <= 1;
+                    data_i_buff <= data_i_buff;
+                end 
+            end 
+            endcase
+        end
+    end 
+
+endmodule
