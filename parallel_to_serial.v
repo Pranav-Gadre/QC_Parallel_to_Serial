@@ -1,5 +1,6 @@
 module parallel_to_serial #(
-  parameter DATA_W = 16
+  parameter DATA_W = 16,
+  parameter  BITS  = $clog2(DATA_W)
 ) (
   input   wire                clk,
   input   wire                reset,
@@ -14,7 +15,7 @@ module parallel_to_serial #(
 );
 
   // Write your logic here...
-  parameter  BITS       = $clog2(DATA_W);
+  
   localparam IDLE       = 1'b0;
   localparam SERIAL_OUT = 1'b1;  
   localparam [BITS:0] LIMIT = DATA_W-1;
@@ -43,10 +44,10 @@ module parallel_to_serial #(
 
             case (state) 
             IDLE : begin 
-                if (s_ready_i && p_valid_i) begin 
+                if (p_valid_i) begin 
                     state   <= SERIAL_OUT;
                     s_d_out <= p_data_i[counter];
-                    counter <= counter + 1;
+                    counter <= (s_ready_i) ? counter + 1 : counter;
                     ready_o <= 0;
                     valid_o <= 1;
                     data_i_buff <= p_data_i;
@@ -56,34 +57,33 @@ module parallel_to_serial #(
                     counter <= counter;
                     ready_o <= 1;
                     valid_o <= 0;
-                    data_i_buff <= 0;
+                    data_i_buff <= data_i_buff;
                 end 
             end 
             SERIAL_OUT : begin
                 
                 
-                
-                if (!s_ready_i) begin 
-                    state   <= SERIAL_OUT;
-                    counter <= counter;
-                    s_d_out <= data_i_buff[counter];
-                    data_i_buff <= data_i_buff;
-                    ready_o <= 0;
-                    valid_o <= 1;
-                end else if (counter == LIMIT_TR) begin 
-                    state   <= IDLE;
+                if (s_ready_i && counter == LIMIT_TR) begin 
+                	  state   <= IDLE;
                     s_d_out <= data_i_buff[counter];
                     counter <= 0;
-                    ready_o <= 0;
-                    valid_o <= 1;
+                    ready_o <= 1;
+                    valid_o <= 0;
                     data_i_buff <= 0;
-                end else begin 
+                end else if (s_ready_i) begin 
                     state   <= SERIAL_OUT;
                     s_d_out <= data_i_buff[counter];
                     counter <= counter + 1;
                     ready_o <= 0;
                     valid_o <= 1;
                     data_i_buff <= data_i_buff;
+                end else begin 
+                  	state   <= SERIAL_OUT;
+                    counter <= counter;
+                    s_d_out <= data_i_buff[counter];
+                    data_i_buff <= data_i_buff;
+                    ready_o <= 0;
+                    valid_o <= 1;
                 end 
             end 
             endcase
