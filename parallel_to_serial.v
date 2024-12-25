@@ -21,20 +21,22 @@ module parallel_to_serial #(
   localparam [BITS:0] LIMIT = DATA_W-1;
   localparam [BITS-1:0] LIMIT_TR = LIMIT[BITS-1:0];
   
-  reg                       s_d_out;
+//  reg                       s_d_out;
   reg                       ready_o;
   reg                       valid_o;
   reg                       state;
   reg  [DATA_W-1:0]         data_i_buff;
   reg  [BITS-1:0] counter;
   
-  assign s_data_o  = s_d_out;
+//  assign s_data_o  = s_d_out;
+  assign s_data_o  = (state == IDLE && p_valid_i) ? p_data_i[counter] : 
+                     (state == SERIAL_OUT) ? data_i_buff[counter] : data_i_buff[counter];
   assign p_ready_o = ready_o;
   assign s_valid_o = valid_o;
   
     always @ (posedge clk or posedge reset) begin 
         if (reset) begin 
-            s_d_out     <= 0;
+        //    s_d_out     <= 0;
             ready_o     <= 1;
             valid_o     <= 0;
             counter     <= 0;
@@ -46,14 +48,14 @@ module parallel_to_serial #(
             IDLE : begin 
                 if (p_valid_i) begin 
                     state   <= SERIAL_OUT;
-                    s_d_out <= p_data_i[counter];
+                //    s_d_out <= p_data_i[counter];
                     counter <= (s_ready_i) ? counter + 1 : counter;
                     ready_o <= 0;
                     valid_o <= 1;
                     data_i_buff <= p_data_i;
                 end else begin 
                     state   <= IDLE;
-                    s_d_out <= 0;
+                //    s_d_out <= 0;
                     counter <= counter;
                     ready_o <= 1;
                     valid_o <= 0;
@@ -65,14 +67,14 @@ module parallel_to_serial #(
                 
                 if (s_ready_i && counter == LIMIT_TR) begin 
                 	  state   <= IDLE;
-                    s_d_out <= data_i_buff[counter];
+                //    s_d_out <= data_i_buff[counter];
                     counter <= 0;
                     ready_o <= 1;
                     valid_o <= 0;
-                    data_i_buff <= 0;
+                    data_i_buff <= data_i_buff;
                 end else if (s_ready_i) begin 
                     state   <= SERIAL_OUT;
-                    s_d_out <= data_i_buff[counter];
+                //    s_d_out <= data_i_buff[counter];
                     counter <= counter + 1;
                     ready_o <= 0;
                     valid_o <= 1;
@@ -80,7 +82,7 @@ module parallel_to_serial #(
                 end else begin 
                   	state   <= SERIAL_OUT;
                     counter <= counter;
-                    s_d_out <= data_i_buff[counter];
+                //    s_d_out <= data_i_buff[counter];
                     data_i_buff <= data_i_buff;
                     ready_o <= 0;
                     valid_o <= 1;
