@@ -3,3 +3,15 @@ thoughts about parallel to serial:
 -- LSB is shifted out first, MSB last
 -- if p_valid_i == 1 and ready == 1, serial out FSM starts next cycle.
 -- p_ready_o is low from start of serial out FSM until the end of cycle when last bit is out. 
+-- New input data cannot be accepted until the current data is completely shifted out.
+-- if s_ready_i == 1 and p_valid_i == 1, serial out FSM starts next cycle.
+-- when at IDLE, 
+-- what happens when the code is in PS state and s_ready_i goes low? code must hold current state.
+
+-- valid (output) should remain asserted until ready (input) is seen.
+-- The transfer completes when both valid (which?) and ready (which?) are high on a cycle
+-- The data (which?) should remain stable until the transfer completes
+
+-- My design passes when s_ready_i is (almost) always high, but fails in  cases when it is intermittently low
+-- s_ready_i is responsible for incrementing the counter.
+-- It seems that the counter will increment only when the code is in the SERIAL_OUT state. 

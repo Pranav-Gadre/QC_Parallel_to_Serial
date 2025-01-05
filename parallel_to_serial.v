@@ -1,5 +1,6 @@
 module parallel_to_serial #(
-  parameter DATA_W = 16
+  parameter DATA_W = 1,
+  parameter BITS   = (DATA_W > 1) ? $clog2(DATA_W) : 1
 ) (
   input   wire                clk,
   input   wire                reset,
@@ -14,104 +15,82 @@ module parallel_to_serial #(
 );
 
   // Write your logic here...
-  parameter  BITS       = $clog2(DATA_W);
   localparam IDLE       = 1'b0;
   localparam SERIAL_OUT = 1'b1;  
   localparam [BITS:0] LIMIT = DATA_W-1;
-  localparam [BITS-1:0] LIMIT_TR = LIMIT[BITS-1:0];
+  localparam [(BITS)-1:0] LIMIT_TR = LIMIT[(BITS)-1:0];
   
 //  reg                       s_d_out;
-  reg                       ready_o;
-  reg                       valid_o;
+//  reg                       ready_o;
+//  reg                       valid_o;
   reg                       state;
   reg  [DATA_W-1:0]         data_i_buff;
   reg  [BITS-1:0] counter;
+//  reg  [BITS:0] counter;
   
 //  assign s_data_o  = s_d_out;
-  assign s_data_o  = (state == IDLE && p_valid_i) ? p_data_i[counter] : 
-                     (state == SERIAL_OUT) ? data_i_buff[counter] : data_i_buff[counter];
-  assign p_ready_o = ready_o;
-  assign s_valid_o = valid_o;
+//  assign s_data_o  = (state == IDLE && p_valid_i) ? p_data_i[0] : data_i_buff[counter];
+  assign s_data_o = data_i_buff[counter];
+  
+  assign p_ready_o = /* ready_o */ (state == IDLE);
+  assign s_valid_o = /* valid_o */ (state == SERIAL_OUT);
   
     always @ (posedge clk or posedge reset) begin 
         if (reset) begin 
         //    s_d_out     <= 0;
-            ready_o     <= 1;
-            valid_o     <= 0;
+        //    ready_o     <= 1;
+        //    valid_o     <= 0;
             counter     <= 0;
             state       <= 0;
             data_i_buff <= 0;
         end else begin 
-
             case (state) 
             IDLE : begin 
-                if (s_ready_i && p_valid_i) begin 
+                if (p_valid_i) begin 
                     state   <= SERIAL_OUT;
-<<<<<<< HEAD
                 //    s_d_out <= p_data_i[counter];
-                    counter <= (s_ready_i) ? counter + 1 : counter;
-=======
-                    s_d_out <= p_data_i[counter];
-                    counter <= counter + 1;
->>>>>>> parent of e62321b (commit 5: TC 4: transition to shift state is now only dependent on p_ready_i.)
-                    ready_o <= 0;
-                    valid_o <= 1;
+                //    counter <= /*(s_ready_i) ? counter + 1 :*/ counter;
+                //    counter <= (s_ready_i) ? 1 : 0;
+                     counter <= 0;
+                //   ready_o <= 0;
+                //   valid_o <= 1;
                     data_i_buff <= p_data_i;
                 end else begin 
                     state   <= IDLE;
                 //    s_d_out <= 0;
                     counter <= counter;
-                    ready_o <= 1;
-                    valid_o <= 0;
-                    data_i_buff <= 0;
+                //    ready_o <= 1;
+                //    valid_o <= 0;
+                    data_i_buff <= data_i_buff;
                 end 
             end 
             SERIAL_OUT : begin
                 
                 
-<<<<<<< HEAD
                 if (s_ready_i && counter == LIMIT_TR) begin 
-                	  state   <= IDLE;
+                //	state   <= SERIAL_OUT;
                 //    s_d_out <= data_i_buff[counter];
-                    counter <= 0;
-                    ready_o <= 1;
-                    valid_o <= 0;
+                //    counter <= counter + 1;
+                    state   <= IDLE;
+                    counter <= counter;
+                //    ready_o <= 0;
+                //    valid_o <= 1;
                     data_i_buff <= data_i_buff;
                 end else if (s_ready_i) begin 
-=======
-                
-                if (!s_ready_i) begin 
-                    state   <= SERIAL_OUT;
-                    counter <= counter;
-                    s_d_out <= data_i_buff[counter];
-                    data_i_buff <= data_i_buff;
-                    ready_o <= 0;
-                    valid_o <= 1;
-                end else if (counter == LIMIT_TR) begin 
-                    state   <= IDLE;
-                    s_d_out <= data_i_buff[counter];
-                    counter <= 0;
-                    ready_o <= 0;
-                    valid_o <= 1;
-                    data_i_buff <= 0;
-                end else begin 
->>>>>>> parent of e62321b (commit 5: TC 4: transition to shift state is now only dependent on p_ready_i.)
                     state   <= SERIAL_OUT;
                 //    s_d_out <= data_i_buff[counter];
                     counter <= counter + 1;
-                    ready_o <= 0;
-                    valid_o <= 1;
+                //    ready_o <= 0;
+                //    valid_o <= 1;
                     data_i_buff <= data_i_buff;
-<<<<<<< HEAD
                 end else begin 
                   	state   <= SERIAL_OUT;
                     counter <= counter;
                 //    s_d_out <= data_i_buff[counter];
+                //    s_d_out <= s_d_out;
                     data_i_buff <= data_i_buff;
-                    ready_o <= 0;
-                    valid_o <= 1;
-=======
->>>>>>> parent of e62321b (commit 5: TC 4: transition to shift state is now only dependent on p_ready_i.)
+                //    ready_o <= 0;
+                //    valid_o <= 1;
                 end 
             end 
             endcase
@@ -119,3 +98,25 @@ module parallel_to_serial #(
     end 
 
 endmodule
+
+//  parameter  BITS  = $clog2(DATA_W)
+//  parameter BITS = $clog_2(DATA_W)
+//  parameter  BITS_0 = `b_check(BITS)
+
+//PARAMETER_BITS_GREATER_THAN_ZERO
+//`define bgo (b) ((b) > (0) ? (b) : (1))
+
+/*
+// Write your logic here...
+    function clog_2(input a, output b);
+    begin 
+      if (a > 1) begin 
+        b = $clog2(a);
+      end else begin 
+        b = 1;
+      end 
+    end 
+    endfunction
+*/
+
+
