@@ -15,3 +15,11 @@ thoughts about parallel to serial:
 -- My design passes when s_ready_i is (almost) always high, but fails in  cases when it is intermittently low
 -- s_ready_i is responsible for incrementing the counter.
 -- It seems that the counter will increment only when the code is in the SERIAL_OUT state. 
+
+-- Two ways to have conditional code: compiler directives and generate blocks.
+
+-- If DW = 1, 
+
+-- s_valid_i must follow p_valid_i
+-- p_ready_o must follow s_ready_i
+-- s_data_o  must follow p_data_i
