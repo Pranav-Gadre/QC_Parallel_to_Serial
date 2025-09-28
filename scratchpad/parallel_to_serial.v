@@ -54,8 +54,8 @@ module parallel_to_serial #(
                 // We incrementally shift the next bit, IF s_ready_i is 1 while in SOUT;
                 //  if (p_valid_i & s_ready_i) begin 
                 //  This takes care of handshake just after coming from SOUT  
-                    s_valid    <= (p_valid_i & s_ready_i) ? 1 : s_valid;
-                    p_ready    <= (p_valid_i & s_ready_i) ? 0 : p_ready;
+                    s_valid    <= (p_valid_i /* & s_ready_i */) ? 1 : s_valid;
+                    p_ready    <= (p_valid_i /* & s_ready_i */) ? 0 : p_ready;
                     if (p_valid_i) begin 
                         state      <= SOUT;
                     // Need to check if s_ready_i is there or not
